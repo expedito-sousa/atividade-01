@@ -1,0 +1,21 @@
+# Dependências do Composer
+/vendor/
+
+# Arquivos temporários
+*.log
+*.tmp
+
+# Arquivos de ambiente e senhas
+.env
+.env.*
+
+# Arquivos gerados
+/app/output/*
+
+# Bancos de dados locais
+*.db
+*.sqlite
+*.sqlite3
+
+# Configurações locais do VS Code
+.vscode/
