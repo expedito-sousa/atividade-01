@@ -17,7 +17,8 @@ class SystemUnitList extends TStandardList
     protected $formgrid;
     protected $deleteButton;
     protected $transformCallback;
-    
+   
+    use Adianti\Base\AdiantiStandardListExportTrait;
     /**
      * Page constructor
      */
@@ -127,26 +128,38 @@ class SystemUnitList extends TStandardList
         $this->filter_label = $panel->addHeaderActionLink(_t('Filters'), new TAction([$this, 'onShowCurtainFilters']), 'fa:filter');
         
         // header actions
-        $dropdown = new TDropDown(_t('Export'), 'fa:list');
-        $dropdown->style = 'height:37px';
-        $dropdown->setPullSide('right');
-        $dropdown->setButtonClass('btn btn-default waves-effect dropdown-toggle');
-        $dropdown->addAction( _t('Save as CSV'), new TAction([$this, 'onExportCSV'], ['register_state' => 'false', 'static'=>'1']), 'fa:table fa-fw blue' );
-        $dropdown->addAction( _t('Save as PDF'), new TAction([$this, 'onExportPDF'], ['register_state' => 'false', 'static'=>'1']), 'far:file-pdf fa-fw red' );
-        $dropdown->addAction( _t('Save as XML'), new TAction([$this, 'onExportXML'], ['register_state' => 'false', 'static'=>'1']), 'fa:code fa-fw green' );
-        $panel->addHeaderWidget( $dropdown );
-        
-        // header actions
-        $dropdown = new TDropDown( TSession::getValue(__CLASS__ . '_limit') ?? '10', '');
-        $dropdown->style = 'height:37px';
-        $dropdown->setPullSide('right');
-        $dropdown->setButtonClass('btn btn-default waves-effect dropdown-toggle');
-        $dropdown->addAction( 10,   new TAction([$this, 'onChangeLimit'], ['register_state' => 'false', 'static'=>'1', 'limit' => '10']) );
-        $dropdown->addAction( 20,   new TAction([$this, 'onChangeLimit'], ['register_state' => 'false', 'static'=>'1', 'limit' => '20']) );
-        $dropdown->addAction( 50,   new TAction([$this, 'onChangeLimit'], ['register_state' => 'false', 'static'=>'1', 'limit' => '50']) );
-        $dropdown->addAction( 100,  new TAction([$this, 'onChangeLimit'], ['register_state' => 'false', 'static'=>'1', 'limit' => '100']) );
-        $dropdown->addAction( 1000, new TAction([$this, 'onChangeLimit'], ['register_state' => 'false', 'static'=>'1', 'limit' => '1000']) );
-        $panel->addHeaderWidget( $dropdown );
+        // Export actions
+$dropdown = new TDropDown('Exportar', 'fa:download');
+
+$dropdown->style = 'height:37px';
+$dropdown->setPullSide('right');
+$dropdown->setButtonClass('btn btn-default waves-effect dropdown-toggle');
+
+$dropdown->addAction(
+    'Salvar como CSV',
+    new TAction(
+        [$this, 'onExportCSV'],
+        [
+            'register_state' => false,
+            'static' => 1
+        ]
+    ),
+    'fa:table fa-fw blue'
+);
+
+$dropdown->addAction(
+    'Salvar como PDF',
+    new TAction(
+        [$this, 'onExportPDF'],
+        [
+            'register_state' => false,
+            'static' => 1
+        ]
+    ),
+    'far:file-pdf fa-fw red'
+);
+
+$panel->addHeaderWidget($dropdown);
         
         if (TSession::getValue(get_class($this).'_filter_counter') > 0)
         {
