@@ -1,14 +1,6 @@
 <?php
-/**
- * SystemUserList
- *
- * @version    8.7
- * @package    control
- * @subpackage admin
- * @author     Pablo Dall'Oglio
- * @copyright  Copyright (c) 2006 Adianti Solutions Ltd. (http://www.adianti.com.br)
- * @license    https://adiantiframework.com.br/license-template
- */
+
+
 class SystemUserList extends TPage
 {
     protected $form;     // registration form
@@ -22,9 +14,8 @@ class SystemUserList extends TPage
         Delete as deleteTrait;
     }
     
-    /**
-     * Page constructor
-     */
+    use Adianti\Base\AdiantiStandardListExportTrait;
+
     public function __construct()
     {
         parent::__construct();
@@ -84,6 +75,7 @@ class SystemUserList extends TPage
         $column_login = new TDataGridColumn('login', _t('Login'), 'left');
         $column_email = new TDataGridColumn('email', _t('Email'), 'left');
         $column_2fa = new TDataGridColumn('otp_secret', '2FA', 'center', '100');
+        $column_2fa->disablePrinting();
         $column_term_policy = new TDataGridColumn('accepted_term_policy', _t('Terms of use'), 'center', '120');
         $column_active = new TDataGridColumn('active', _t('Active'), 'center', '100');
         
@@ -242,6 +234,9 @@ class SystemUserList extends TPage
         $panel->add($this->datagrid)->style = 'overflow-x:auto';
         $panel->addFooter($this->pageNavigation);
         
+        $dropdown = new TDropDown('Exportar', 'fa:download');
+
+        
         $btnf = TButton::create('find', [$this, 'onSearch'], '', 'fa:search');
         $btnf->style= 'height: 37px; margin-right:4px;';
         
@@ -266,16 +261,38 @@ class SystemUserList extends TPage
         $panel->addHeaderWidget( $dropdown );
         
         // header actions
-        $dropdown = new TDropDown( TSession::getValue(__CLASS__ . '_limit') ?? '10', '');
-        $dropdown->style = 'height:37px';
-        $dropdown->setPullSide('right');
-        $dropdown->setButtonClass('btn btn-default waves-effect dropdown-toggle');
-        $dropdown->addAction( 10,   new TAction([$this, 'onChangeLimit'], ['register_state' => 'false', 'static'=>'1', 'limit' => '10']) );
-        $dropdown->addAction( 20,   new TAction([$this, 'onChangeLimit'], ['register_state' => 'false', 'static'=>'1', 'limit' => '20']) );
-        $dropdown->addAction( 50,   new TAction([$this, 'onChangeLimit'], ['register_state' => 'false', 'static'=>'1', 'limit' => '50']) );
-        $dropdown->addAction( 100,  new TAction([$this, 'onChangeLimit'], ['register_state' => 'false', 'static'=>'1', 'limit' => '100']) );
-        $dropdown->addAction( 1000, new TAction([$this, 'onChangeLimit'], ['register_state' => 'false', 'static'=>'1', 'limit' => '1000']) );
-        $panel->addHeaderWidget( $dropdown );
+       // Export actions
+$dropdown = new TDropDown('Exportar', 'fa:download');
+
+$dropdown->style = 'height:37px';
+$dropdown->setPullSide('right');
+$dropdown->setButtonClass('btn btn-default waves-effect dropdown-toggle');
+
+$dropdown->addAction(
+    'Salvar como CSV',
+    new TAction(
+        [$this, 'onExportCSV'],
+        [
+            'register_state' => false,
+            'static' => 1
+        ]
+    ),
+    'fa:table fa-fw blue'
+);
+
+$dropdown->addAction(
+    'Salvar como PDF',
+    new TAction(
+        [$this, 'onExportPDF'],
+        [
+            'register_state' => false,
+            'static' => 1
+        ]
+    ),
+    'far:file-pdf fa-fw red'
+);
+
+$panel->addHeaderWidget($dropdown);
         
         if (TSession::getValue(get_class($this).'_filter_counter') > 0)
         {
